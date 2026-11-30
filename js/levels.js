@@ -1,4 +1,6 @@
-// Вшитые уровни — работают без fetch, в любом APK
+// =====================================================================
+// ВШИТЫЕ УРОВНИ (без fetch, работают в любом APK)
+// =====================================================================
 export const LEVELS = [
   {
     id: 'level-001',
@@ -85,34 +87,45 @@ export const LEVELS = [
     ],
     hint: 'Найди безопасный путь'
   },
-
-  // ===== Многослойный уровень (см. Часть 2) =====
   {
     id: 'level-006',
     name: '6. Два зала',
     size: { width: 800, height: 900 },
     source: { x: 400, y: 15, angle: 90 },
+    goal: { lens: 'l2' },
     objects: [
-      // Внешние стены
       { type: 'wall', x: 0, y: 0, w: 800, h: 10 },
       { type: 'wall', x: 0, y: 890, w: 800, h: 10 },
       { type: 'wall', x: 0, y: 0, w: 10, h: 900 },
       { type: 'wall', x: 790, y: 0, w: 10, h: 900 },
-
-      // Перегородка между залами (с проёмом под дверь)
       { type: 'wall', x: 0, y: 440, w: 340, h: 20 },
       { type: 'wall', x: 460, y: 440, w: 340, h: 20 },
       { type: 'door', id: 'door1', x: 340, y: 440, w: 120, h: 20, opens_by: 'l1' },
-
-      // Верхний зал
-      { type: 'mirror', id: 'm1', x: 400, y: 200, rotation: 0 },
-      { type: 'dynamite', x: 300, y: 180, w: 40, h: 40 },
-      { type: 'lens', id: 'l1', x: 650, y: 340, r: 30 },
-
-      // Нижний зал (за дверью)
-      { type: 'mirror', id: 'm2', x: 400, y: 600, rotation: 0 },
-      { type: 'lens', id: 'l2', x: 650, y: 700, r: 30 }
+      { type: 'lens', id: 'l1', x: 400, y: 300, r: 30 },
+      { type: 'mirror', id: 'm1', x: 400, y: 650, rotation: 0 },
+      { type: 'lens', id: 'l2', x: 650, y: 650, r: 30 }
     ],
-    hint: 'Сначала открой дверь верхней линзой'
+    hint: 'Луч проходит сквозь линзу и открывает дверь'
+  },
+  {
+    id: 'level-007',
+    name: '7. Опасный зал',
+    size: { width: 800, height: 900 },
+    source: { x: 400, y: 15, angle: 90 },
+    goal: { lens: 'l2' },
+    objects: [
+      { type: 'wall', x: 0, y: 0, w: 800, h: 10 },
+      { type: 'wall', x: 0, y: 890, w: 800, h: 10 },
+      { type: 'wall', x: 0, y: 0, w: 10, h: 900 },
+      { type: 'wall', x: 790, y: 0, w: 10, h: 900 },
+      { type: 'wall', x: 0, y: 440, w: 340, h: 20 },
+      { type: 'wall', x: 460, y: 440, w: 340, h: 20 },
+      { type: 'door', id: 'door1', x: 340, y: 440, w: 120, h: 20, opens_by: 'l1' },
+      { type: 'lens', id: 'l1', x: 400, y: 250, r: 30 },
+      { type: 'dynamite', x: 550, y: 250, w: 40, h: 40 },
+      { type: 'mirror', id: 'm1', x: 400, y: 650, rotation: 0 },
+      { type: 'lens', id: 'l2', x: 650, y: 650, r: 30 }
+    ],
+    hint: 'Линза на пути — но рядом динамит'
   }
 ];
