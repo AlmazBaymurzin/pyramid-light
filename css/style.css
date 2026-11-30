@@ -21,6 +21,13 @@ html, body {
 }
 #levelSelect button.active { background: #8a5a28; color: #fff; }
 #levelName { margin-left: auto; padding-right: 4px; opacity: 0.7; font-size: 12px; }
+#muteBtn {
+  background: #2a1a10; color: #e0c890;
+  border: 1px solid #4a2a18;
+  padding: 4px 8px; border-radius: 5px;
+  font-size: 15px; cursor: pointer; min-width: 34px;
+}
+#muteBtn:active { transform: scale(0.94); }
 #canvasWrap {
   flex: 1; min-height: 0;
   display: flex; align-items: center; justify-content: center;
