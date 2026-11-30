@@ -1,0 +1,19 @@
+{
+  "id": "level-005",
+  "name": "5. Сокровище",
+  "size": { "width": 800, "height": 600 },
+  "source": { "x": 400, "y": 15, "angle": 90 },
+  "objects": [
+    { "type": "wall", "x": 0, "y": 0, "w": 800, "h": 10 },
+    { "type": "wall", "x": 0, "y": 590, "w": 800, "h": 10 },
+    { "type": "wall", "x": 0, "y": 0, "w": 10, "h": 600 },
+    { "type": "wall", "x": 790, "y": 0, "w": 10, "h": 600 },
+    { "type": "mirror", "id": "m1", "x": 400, "y": 200, "rotation": 0 },
+    { "type": "mirror", "id": "m2", "x": 200, "y": 200, "rotation": 90 },
+    { "type": "mirror", "id": "m3", "x": 200, "y": 500, "rotation": 0 },
+    { "type": "dynamite", "x": 600, "y": 180, "w": 40, "h": 40 },
+    { "type": "dynamite", "x": 600, "y": 350, "w": 40, "h": 40 },
+    { "type": "lens", "id": "l1", "x": 650, "y": 500, "r": 30 }
+  ],
+  "hint": "Найди безопасный путь"
+}
