@@ -1,3 +1,6 @@
+// =====================================================================
+// ОТРИСОВКА
+// =====================================================================
 export function draw(ctx, canvas, level, mirrors, trace) {
   const bg = ctx.createRadialGradient(
     canvas.width / 2, canvas.height / 3, 40,
@@ -10,14 +13,20 @@ export function draw(ctx, canvas, level, mirrors, trace) {
 
   drawBeam(ctx, trace.path, trace.status);
 
+  // Двери — с учётом активированных линз
+  for (const o of level.objects) {
+    if (o.type === 'door') {
+      const open = trace.activatedLenses.includes(o.opens_by);
+      drawDoor(ctx, o, open);
+    }
+  }
+
   for (const o of level.objects) if (o.type === 'wall') drawWall(ctx, o);
   for (const o of level.objects) if (o.type === 'dynamite') drawDynamite(ctx, o);
 
-  const lastPoint = trace.path[trace.path.length - 1];
   for (const o of level.objects) {
     if (o.type === 'lens') {
-      const active = trace.status === 'won' &&
-        Math.hypot(lastPoint.x - o.x, lastPoint.y - o.y) < o.r + 5;
+      const active = trace.activatedLenses.includes(o.id);
       drawLens(ctx, o, active);
     }
   }
@@ -34,6 +43,28 @@ function drawWall(ctx, w) {
   ctx.strokeStyle = '#6a4020';
   ctx.lineWidth = 1.5;
   ctx.strokeRect(w.x + 0.5, w.y + 0.5, w.w - 1, w.h - 1);
+}
+
+function drawDoor(ctx, door, open) {
+  if (open) {
+    ctx.strokeStyle = 'rgba(120, 90, 60, 0.4)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.strokeRect(door.x, door.y, door.w, door.h);
+    ctx.setLineDash([]);
+  } else {
+    ctx.fillStyle = '#4a3018';
+    ctx.fillRect(door.x, door.y, door.w, door.h);
+    ctx.strokeStyle = '#8a6030';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(door.x, door.y, door.w, door.h);
+
+    ctx.fillStyle = 'rgba(255, 200, 100, 0.5)';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('𓂀', door.x + door.w / 2, door.y + door.h / 2);
+  }
 }
 
 function drawMirror(ctx, m) {
