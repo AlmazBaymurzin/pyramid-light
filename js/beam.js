@@ -1,3 +1,7 @@
+// =====================================================================
+// МАТЕМАТИКА И ТРАССИРОВКА ЛУЧА
+// =====================================================================
+
 export function angleToVector(deg) {
   const rad = deg * Math.PI / 180;
   return { dx: Math.cos(rad), dy: Math.sin(rad) };
@@ -61,6 +65,12 @@ export function intersectMirror(m, origin, dir) {
   return { t, point: { x: origin.x + dir.dx * t, y: origin.y + dir.dy * t } };
 }
 
+// =====================================================================
+// ТРАССИРОВКА
+// - линзы прозрачные (луч идёт сквозь, линза активируется)
+// - двери открываются линзами (opens_by), закрытая = стена
+// - победа: активирована goal.lens (или все линзы, если goal нет)
+// =====================================================================
 export function traceBeam(level, mirrors) {
   const objects = [
     ...level.objects.filter(o => o.type !== 'mirror'),
@@ -70,16 +80,25 @@ export function traceBeam(level, mirrors) {
   let origin = { x: level.source.x, y: level.source.y };
   let dir = angleToVector(level.source.angle);
   const path = [{ x: origin.x, y: origin.y }];
+  const activatedLenses = new Set();
   let status = 'playing';
   let boomAt = null;
   let bounces = 0;
 
   while (bounces < 40) {
     let nearest = null;
+
     for (const obj of objects) {
+      // Дверь: если её линза ещё не активирована — она стена.
+      // Если активирована — луч проходит сквозь (пропускаем объект).
+      if (obj.type === 'door' && activatedLenses.has(obj.opens_by)) {
+        continue;
+      }
+
       let hit;
       if (obj.type === 'mirror') hit = intersectMirror(obj, origin, dir);
       else hit = intersectRect(obj, origin, dir);
+
       if (hit && (!nearest || hit.t < nearest.t)) {
         nearest = { obj, t: hit.t, point: hit.point };
       }
@@ -92,7 +111,9 @@ export function traceBeam(level, mirrors) {
 
     path.push(nearest.point);
 
-    if (nearest.obj.type === 'wall') break;
+    if (nearest.obj.type === 'wall' || nearest.obj.type === 'door') {
+      break;
+    }
 
     if (nearest.obj.type === 'dynamite') {
       status = 'lost';
@@ -101,8 +122,12 @@ export function traceBeam(level, mirrors) {
     }
 
     if (nearest.obj.type === 'lens') {
-      status = 'won';
-      break;
+      activatedLenses.add(nearest.obj.id);
+      origin = {
+        x: nearest.point.x + dir.dx * 0.5,
+        y: nearest.point.y + dir.dy * 0.5
+      };
+      continue;
     }
 
     if (nearest.obj.type === 'mirror') {
@@ -117,5 +142,15 @@ export function traceBeam(level, mirrors) {
     }
   }
 
-  return { path, status, boomAt };
+  const goalLens = level.goal?.lens;
+  if (goalLens) {
+    if (activatedLenses.has(goalLens)) status = 'won';
+  } else {
+    const allLenses = level.objects.filter(o => o.type === 'lens').map(o => o.id);
+    if (allLenses.length > 0 && allLenses.every(id => activatedLenses.has(id))) {
+      status = 'won';
+    }
+  }
+
+  return { path, status, boomAt, activatedLenses: [...activatedLenses] };
 }
