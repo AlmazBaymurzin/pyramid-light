@@ -1,16 +1,10 @@
 import { traceBeam } from './beam.js';
 import { draw } from './render.js';
-
-const LEVEL_FILES = [
-  'levels/level-001.json',
-  'levels/level-002.json',
-  'levels/level-003.json',
-  'levels/level-004.json',
-  'levels/level-005.json'
-];
+import { LEVELS } from './levels.js';
+import { initAudio, isMuted, setMuted, sfxClick, sfxWin, sfxBoom } from './audio.js';
 
 const state = {
-  levels: [],
+  levels: LEVELS,
   levelIndex: 0,
   level: null,
   mirrors: [],
@@ -25,22 +19,11 @@ const hintEl = document.getElementById('hint');
 const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlayTitle');
 const overlayBtn = document.getElementById('overlayBtn');
+const muteBtn = document.getElementById('muteBtn');
 
-async function boot() {
-  try {
-    const responses = await Promise.all(LEVEL_FILES.map(f => fetch(f)));
-    state.levels = await Promise.all(responses.map(r => r.json()));
-  } catch (e) {
-    document.body.innerHTML =
-      '<div style="padding:20px;color:#e0c890;font-family:sans-serif">' +
-      'Не удалось загрузить уровни.<br>' +
-      'Открой игру через локальный сервер или GitHub Pages, ' +
-      'а не через file://</div>';
-    return;
-  }
-  loadLevel(0);
-}
-
+// ---------------------------------------------------------------------
+// ЗАГРУЗКА УРОВНЯ
+// ---------------------------------------------------------------------
 function loadLevel(index) {
   if (state.animId) cancelAnimationFrame(state.animId);
 
@@ -64,6 +47,9 @@ function loadLevel(index) {
   checkState();
 }
 
+// ---------------------------------------------------------------------
+// ПЕРЕСЧЁТ И ОТРИСОВКА
+// ---------------------------------------------------------------------
 function update() {
   const trace = traceBeam(state.level, state.mirrors);
   state.lastTrace = trace;
@@ -74,6 +60,16 @@ function update() {
   }
 }
 
+// Звуки событий — только после тапа, не в цикле анимации
+function playTraceSounds() {
+  if (!state.lastTrace) return;
+  if (state.lastTrace.status === 'won') sfxWin();
+  else if (state.lastTrace.status === 'lost') sfxBoom();
+}
+
+// ---------------------------------------------------------------------
+// ПРОВЕРКА СОСТОЯНИЯ
+// ---------------------------------------------------------------------
 function checkState() {
   if (!state.lastTrace) return;
 
@@ -96,8 +92,13 @@ function checkState() {
   }
 }
 
+// ---------------------------------------------------------------------
+// УПРАВЛЕНИЕ
+// ---------------------------------------------------------------------
 function handleTap(clientX, clientY) {
   if (state.status !== 'playing') return;
+  initAudio();
+
   const rect = canvas.getBoundingClientRect();
   const x = (clientX - rect.left) * (canvas.width / rect.width);
   const y = (clientY - rect.top) * (canvas.height / rect.height);
@@ -110,12 +111,18 @@ function handleTap(clientX, clientY) {
 
   if (closest) {
     closest.rotation = (closest.rotation + 45) % 360;
+    sfxClick();
+
     if (state.animId) cancelAnimationFrame(state.animId);
     update();
+    playTraceSounds();
     setTimeout(checkState, 50);
   }
 }
 
+// ---------------------------------------------------------------------
+// UI
+// ---------------------------------------------------------------------
 function renderLevelSelect() {
   const sel = document.getElementById('levelSelect');
   sel.innerHTML = '';
@@ -135,7 +142,9 @@ function showOverlay(title, btnText, action) {
   overlay.classList.add('show');
 }
 
-function hideOverlay() { overlay.classList.remove('show'); }
+function hideOverlay() {
+  overlay.classList.remove('show');
+}
 
 function fitCanvas() {
   const wrap = document.getElementById('canvasWrap');
@@ -149,9 +158,19 @@ function fitCanvas() {
   canvas.style.height = ch + 'px';
 }
 
+// ---------------------------------------------------------------------
+// СОБЫТИЯ
+// ---------------------------------------------------------------------
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   handleTap(e.clientX, e.clientY);
+});
+
+muteBtn.addEventListener('click', () => {
+  initAudio();
+  const next = !isMuted();
+  setMuted(next);
+  muteBtn.textContent = next ? '🔇' : '🔊';
 });
 
 window.addEventListener('resize', () => {
@@ -159,4 +178,7 @@ window.addEventListener('resize', () => {
   if (state.level) update();
 });
 
-boot();
+// ---------------------------------------------------------------------
+// СТАРТ
+// ---------------------------------------------------------------------
+loadLevel(0);
